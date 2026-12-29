@@ -39,3 +39,10 @@ archived on `2026-12-22` during a full system audit and cleanup of `sathe-pc` (R
 | GPU video decode (`vainfo`) | failed (`error code -1`) | **NVDEC VA-API active** (H264/HEVC/VP9/AV1) |
 | audio stack | PulseAudio + `pipewire-media-session` + `jack2` | **PipeWire + WirePlumber** |
 | swap / OOM | `4 GB` SSD swap only | **`8 GB zram0`** (zstd) + `systemd-oomd` |
+
+## follow-up fix (`2026-12-29`) — Dolphin MTP / Flatpak shadow
+
+- **symptom:** Android phone (Pixel 9a) connected in File Transfer (MTP) mode would not appear in Dolphin despite healthy host `libmtp`, `android-udev`, `kio-extras`, and `kiod6`/`kmtpd`.
+- **root cause:** an older user Flatpak `org.kde.dolphin` (`25.12.2`) exported `org.kde.dolphin.desktop` into `~/.local/share/flatpak/exports/share/applications/`, which precedes `/usr/share/applications/` in `$XDG_DATA_DIRS`. Plasma's Device Notifier and KRunner were silently launching sandboxed `bwrap` Flatpak Dolphin (no USB/host-`kmtpd` access, broken software EGL) instead of native Arch `dolphin` (`26.12.0-1`).
+- **fix:** backed up `~/.var/app/org.kde.dolphin` to `/home/ashutosh/HDD/NeonArchive2026/archived-caches/`, ran `flatpak uninstall --user -y org.kde.dolphin` and `kbuildsycoca6 --noincremental`, and verified native KIO immediately browses `mtp:/Pixel 9a/Internal shared storage/`.
+
