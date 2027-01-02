@@ -15,4 +15,5 @@
     ~/.config/waybar: config/waybar/
     ~/.local/share/Steam/steam_dev.cfg: Steam/steam_dev.cfg
     ~/.gemini/config/GEMINI.md: gemini/GEMINI.md
+    ~/.config/environment.d/20-nvidia-vaapi.conf: config/environment.d/20-nvidia-vaapi.conf
     ~/.local/share/kwin/scripts/desktop-auto-back-and-forth: local/share/kwin/scripts/desktop-auto-back-and-forth/

@@ -46,3 +46,10 @@ archived on `2026-12-22` during a full system audit and cleanup of `sathe-pc` (R
 - **root cause:** an older user Flatpak `org.kde.dolphin` (`25.12.2`) exported `org.kde.dolphin.desktop` into `~/.local/share/flatpak/exports/share/applications/`, which precedes `/usr/share/applications/` in `$XDG_DATA_DIRS`. Plasma's Device Notifier and KRunner were silently launching sandboxed `bwrap` Flatpak Dolphin (no USB/host-`kmtpd` access, broken software EGL) instead of native Arch `dolphin` (`26.12.0-1`).
 - **fix:** backed up `~/.var/app/org.kde.{dolphin,konsole}` to `/home/ashutosh/HDD/NeonArchive2026/archived-caches/`, uninstalled the shadowing Flatpaks (`org.kde.dolphin`, `org.kde.konsole`) + ran `flatpak uninstall --unused` (shrinking `~/.local/share/flatpak` from `6.3 GB` -> `1.7 GB`), refreshed `kbuildsycoca6 --noincremental`, and verified native KIO immediately browses `mtp:/Pixel 9a/Internal shared storage/`.
 
+## KDE desktop polish (`2026-12-22`)
+
+- **theme & colors:** `BreezeDark` + `#b4befe` Lavender accent, keeping default `breeze-dark` app icons.
+- **window decorations:** `org.kde.klassy` (native C++, replaces legacy SVG Aurorae).
+- **cursor & fonts:** `Bibata-Modern-Classic` (24px), `Inter` UI font + `FiraCode Nerd Font` monospace.
+- **VA-API env:** `~/.config/environment.d/20-nvidia-vaapi.conf` now tracked in `~/dotfiles/config/environment.d/20-nvidia-vaapi.conf` and symlinked via `install.conf.yaml`.
+

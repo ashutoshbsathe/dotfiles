@@ -84,7 +84,36 @@
 * `sleep 1; xset -dpms` to disable DPMS and prevent screen blanking. Install `xorg-xset` if command not found
 
 # KDE config
-* use this for desktop back and forth effort: https://github.com/Sporif/desktop-auto-back-and-forth
+* desktop back-and-forth KWin script is backed up directly in this repo (`local/share/kwin/scripts/desktop-auto-back-and-forth/`, symlinked via `install.conf.yaml`; upstream: https://github.com/Sporif/desktop-auto-back-and-forth)
+
+# 2026+ Modern Post-Install Checklist (Plasma 6 Wayland + NVIDIA)
+
+lessons learned from the 2021–2026 Arch cleanup (see `archive-2021-wm/README.md` for full before/after receipts). prefer these over the legacy 2021 X11/PulseAudio/LightDM notes above on any fresh install:
+
+1. **CPU microcode + initramfs:** install only your CPU's microcode (`amd-ucode` or `intel-ucode`), include `microcode` in `/etc/mkinitcpio.conf` `HOOKS=(... autodetect microcode modconf ...)`, and rebuild with `sudo mkinitcpio -P`.
+2. **SSD health, swap & journal hygiene:**
+   - enable weekly TRIM: `sudo systemctl enable --now fstrim.timer`
+   - use `zram-generator` (`/etc/systemd/zram-generator.conf`: `zram-size = min(ram / 2, 8192)`, `compression-algorithm = zstd`, `swap-priority = 100`) + `sudo systemctl enable --now systemd-oomd.service`.
+   - cap journald logs: `/etc/systemd/journald.conf.d/99-size-limit.conf` -> `SystemMaxUse=200M`.
+   - disable auto `*-debug` AUR symbol builds: set `!debug` in `/etc/makepkg.conf` `OPTIONS=(...)`.
+3. **audio (PipeWire + WirePlumber, NOT PulseAudio/pasystray):**
+   - `sudo pacman -S wireplumber pipewire-pulse pipewire-alsa pipewire-jack` (never install `pulseaudio`, `pasystray`, or deprecated `pipewire-media-session`).
+4. **display manager & desktop (SDDM + Plasma 6 Wayland):**
+   - use `sddm` (not `lightdm`), avoid legacy `/etc/X11/xorg.conf`, and don't leave X11 daemons (`picom`, `dunst`, `lxqt-*`, `blueman`) autostarting inside Plasma.
+   - **KDE look-and-feel:** `BreezeDark` + `#b4befe` Lavender accent, `org.kde.klassy` native C++ window decorations (avoid laggy SVG Aurorae themes), `Bibata-Modern-Classic` (24px) cursor, `Inter` UI font + `FiraCode Nerd Font` monospace.
+   - **KWin gaming & display:** set `AllowTearing=true`, `LatencyPolicy=Low`, and `Color profile source: sRGB` (not `EDID` gamut remap) on SDR monitors.
+5. **NVIDIA Wayland + VA-API hardware video decode:**
+   - kernel params (`/etc/modprobe.d/drm-modeset.conf`): `options nvidia_drm modeset=1 fbdev=1` (and `options nvidia_modeset hdmi_deepcolor=0` on 1080p@75Hz HDMI 1.4 displays to prevent YCbCr422 / Limited RGB fallback).
+   - enable sleep units: `sudo systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service`.
+   - install `libva-nvidia-driver` + symlink `config/environment.d/20-nvidia-vaapi.conf` (`LIBVA_DRIVER_NAME=nvidia`, `NVD_BACKEND=direct`, `MOZ_DISABLE_RDD_SANDBOX=1`); verify with `vainfo`.
+6. **networking & dual-boot gotchas:**
+   - use `NetworkManager` + `systemd-resolved` (symlink `/etc/resolv.conf -> /run/systemd/resolve/stub-resolv.conf`), set `WIRELESS_REGDOM="IN"` in `/etc/conf.d/wireless-regdom`, and don't enable `dhcpcd` alongside NetworkManager.
+   - disable **Windows Fast Startup** when dual-booting with Realtek `RTL8168h` (`r8169`), otherwise Ethernet can get stuck in `10Mb/s Half` WoL state until a cold PSU power-off.
+7. **socket-activate heavy daemons:**
+   - `sudo systemctl disable --now docker.service libvirtd.service cups.service && sudo systemctl enable docker.socket libvirtd.socket cups.socket`
+8. **Flatpak & gaming gotchas:**
+   - **never install Flatpak versions of native KDE apps (`org.kde.dolphin`, `org.kde.konsole`)** — `~/.local/share/flatpak/exports/share/applications/` precedes `/usr/share/applications/` in `$XDG_DATA_DIRS` and silently hijacks launches (breaking USB/MTP in Dolphin!).
+   - keep Steam Proton updated (`Proton - Experimental` / latest `GE-Proton`), prune old Proton-GE builds, and lazy-load slow shell hooks (`conda`/`mamba`) in `~/.zshrc`.
 
 # Keyring errors
 * https://github.com/archlinux/archinstall/issues/1511
